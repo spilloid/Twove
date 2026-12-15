@@ -17,7 +17,7 @@ RUN emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release \
  && cmake --build build-web -j"$(nproc)"
 
 # ── Stage 2: dead-simple static server for the .wasm bundles ─────────────────
-FROM nginx:1.27-alpine
+FROM nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 LABEL org.opencontainers.image.source="https://github.com/spilloid/Twove" \
       org.opencontainers.image.title="twove" \
       org.opencontainers.image.description="Playable WebAssembly demos for the twove visitor-driven game engine"
