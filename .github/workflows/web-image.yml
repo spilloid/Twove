@@ -19,7 +19,7 @@ jobs:
           docker run --rm twove-test nginx -t
           docker run -d --name twove-test -p 127.0.0.1:8080:80 twove-test
           trap 'docker rm -f twove-test' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ > /tmp/index.html
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/ > /tmp/index.html
           for demo in pong tictactoe quoridor; do
             grep -q "$demo.html" /tmp/index.html
             for ext in html js wasm data; do
