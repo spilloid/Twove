@@ -1,0 +1,33 @@
+name: Web image
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the WebAssembly demos
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --tag twove-test .
+          docker run --rm twove-test nginx -t
+          docker run -d --name twove-test -p 127.0.0.1:8080:80 twove-test
+          trap 'docker rm -f twove-test' EXIT
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/ > /tmp/index.html
+          for demo in pong tictactoe quoridor; do
+            grep -q "$demo.html" /tmp/index.html
+            for ext in html js wasm data; do
+              curl -fsS -D /tmp/headers "http://127.0.0.1:8080/$demo.$ext" -o "/tmp/$demo.$ext"
+              test -s "/tmp/$demo.$ext"
+              if [ "$ext" = wasm ]; then
+                grep -qi '^content-type: application/wasm' /tmp/headers
+                node -e 'if (!WebAssembly.validate(require("fs").readFileSync(process.argv[1]))) process.exit(1)' "/tmp/$demo.wasm"
+              fi
+            done
+          done
